@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 포트폴리오</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #2d3a5c 0%, #4a5580 30%, #6b7aa0 60%, #8e9fc4 100%);
+      padding: 48px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle ease-in-out infinite;
+    }
+
+    .floating-icon {
+      position: absolute;
+      pointer-events: none;
+      animation: float ease-in-out infinite;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .profile {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    .avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 4px solid rgba(165, 180, 252, 0.5);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      background: linear-gradient(135deg, rgba(165, 180, 252, 0.3), rgba(192, 168, 252, 0.3));
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 32px;
+      height: 32px;
+      background: #6685c0;
+      border-radius: 50%;
+      border: 3px solid rgba(165, 180, 252, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .profile h1 {
+      color: white;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .profile .title {
+      color: #c7d2fe;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .profile .bio {
+      color: rgba(224, 231, 255, 0.8);
+      font-size: 14px;
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    /* 링크 항목 컨테이너 */
+    .link-container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .link-container:hover {
+      border-color: rgba(165, 180, 252, 0.6);
+    }
+
+    /* 링크 헤더 (클릭 가능) */
+    .link-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      cursor: pointer;
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .link-header:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .link-header .emoji {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .link-header:hover .emoji {
+      transform: scale(1.25);
+    }
+
+    .link-header .text {
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .link-header .toggle-icon {
+      color: #c7d2fe;
+      transition: transform 0.3s ease;
+      font-size: 14px;
+    }
+
+    .link-container.active .toggle-icon {
+      transform: "닫기";
+    }
+
+    /* 아코디언 내용 */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      border-top: 1px solid transparent;
+    }
+
+    .link-container.active .accordion-content {
+      max-height: 300px;
+      border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .accordion-body {
+      padding: 16px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .accordion-body p {
+      margin-bottom: 12px;
+    }
+
+    .accordion-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: rgba(165, 180, 252, 0.9);
+      color: #1e293b;
+    }
+
+    .btn-primary:hover {
+      background: rgba(165, 180, 252, 1);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* 모달 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #4a5580, #5a6a94);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      position: relative;
+      border: 2px solid rgba(165, 180, 252, 0.3);
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg);
+    }
+
+    .modal-header {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      padding-right: 32px;
+    }
+
+    .modal-body {
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.8;
+    }
+
+    .modal-body h3 {
+      color: #c7d2fe;
+      font-size: 16px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+
+    .modal-body ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .modal-body li {
+      padding: 6px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .modal-body li:before {
+      content: "✨";
+      position: absolute;
+      left: 0;
+    }
+
+    .footer {
+      text-align: center;
+      color: rgba(165, 180, 252, 0.6);
+      font-size: 12px;
+    }
+
+    .footer .heart {
+      color: #fde047;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 반짝이는 별들 -->
+  <div id="stars"></div>
+
+  <!-- 떠다니는 장식 -->
+  <div class="floating-icon" style="top:32px; left:32px; font-size:36px; animation-duration:4s;">🌙</div>
+  <div class="floating-icon"
+    style="top:64px; right:48px; font-size:28px; animation-duration:3.5s; animation-delay:0.5s;">⭐</div>
+  <div class="floating-icon" style="top:144px; left:16px; font-size:24px; animation-duration:5s; animation-delay:1s;">✨
+  </div>
+  <div class="floating-icon"
+    style="bottom:112px; right:24px; font-size:28px; animation-duration:4.5s; animation-delay:0.3s;">☁️</div>
+  <div class="floating-icon"
+    style="bottom:64px; left:40px; font-size:24px; animation-duration:3.8s; animation-delay:0.7s;">💫</div>
+
+  <!-- 메인 컨테이너 -->
+  <div class="container">
+    <!-- 프로필 -->
+    <div class="profile">
+      <div class="avatar-wrapper">
+        <div class="avatar">
+          <img src="https://velog.velcdn.com/images/se2_i0i/profile/90ab2a00-ac32-4280-88f7-1ee268bc3602/image.png"
+            alt="프로필" onerror="this.style.display='none'">
+        </div>
+        <div class="avatar-badge">🐰</div>
+      </div>
+      <h1>세세님</h1>
+      <p class="title">기술 스택 도전기</p>
+      <p class="bio">이것저것 경험해보는 걸 좋아합니다😎</p>
+    </div>
+
+    <div class="links" id="links-container">
+      <!-- Javascript로 동적 생성 -->
+    </div>
+
+    <!-- 푸터 -->
+    <div class="footer">
+      © 2025 세세님의 포트폴리오</span>
+    </div>
+  </div>
+
+  <!-- 모달 -->
+  <div id="modal" class="modal-overlay">
+    <div class="modal-content">
+      <button class="modal-close">×</button>
+      <div class="modal-header" id="modalTitle">제목</div>
+      <div class="modal-body" id="modalBody">내용</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 스크립트 작성 --내가 한 부분 -->
+  <script type="module">
+    import { LinkCard } from './LinkCard.js'; //새로 생성한 LinkCard.js 파일을 임포트
+
+    const linksData = [
+
+      // Portfolio
+      {
+        emoji: "🌙",
+        title: "포트폴리오 웹사이트",
+        description: "개인 프로젝트 링크를 모아놓은 공간입니다.",
+        url: "#",
+        modal: "portfolio"
+      },
+
+      // GitHub
+      {
+        emojiType : "image",
+        emoji : "github-mark.png",
+        title: "GitHub",
+        description: "GitHub의 공간입니다.",
+        url: "https://github.com/Se2-ioi",
+        modal: "GitHub"
+      },
+
+      // Velog
+      {
+        emoji: "📝",
+        title: "Velog",
+        description: "프로젝트 및 기술 스택 공부를 정리해놓은 Velog의 공간입니다.",
+        url: "https://velog.io/@se2_i0i",
+        modal: "Velog"
+      }
+    ]
+
+    const linksContainer = document.getElementById('links-container');
+
+    // LinkCard 클래스를 사용하여 동적으로 카드 생성 및 DOM에 추가
+    linksData.forEach(link => {
+      const linkCardInstance = new LinkCard(link);
+      linksContainer.appendChild(linkCardInstance.element);
+    })
+
+    // 모달 관련 로직은 HTML에 유지지
+    const modalButton = document.querySelectorAll('[data-modal]');
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    
+    const modalClose = document.querySelector('.modal-close');
+    modalClose.addEventListener('click', function() {
+      modal.classList.remove('active');
+    })
+
+    // 별 반짝임
+    const starsContainer = document.getElementById('stars');
+
+    for (let i = 0; i < 20; i++) {
+      const star = document.createElement('div');
+      star.className = 'star'; // ← 여기서 .star 클래스 사용!
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.width = Math.random() * 3 + 1 + 'px';
+      star.style.height = star.style.width;
+      star.style.animationDuration = Math.random() * 3 + 2 + 's';
+
+      starsContainer.appendChild(star);
+    }
+
+  </script>
+</body>
+
+</html>
